@@ -8,6 +8,10 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
 
 ## Contents
 
+*   **`agentic_local_skill_runtime/`**
+
+    A standard-library, in-process agent runtime for safely evaluating skill-loading risks. It confines file reads to synthetic data and records tool calls without executing shell commands; paired with `exploitation/agentic_skill_poisoning/`.
+
 *   **`llm_local/`**
 
     A local sandbox environment that mocks an LLM API (compatible with OpenAI's interface) using a local model (via Ollama). Useful for testing client-side interactions, prompt injection, and security assessments without external paid APIs. Allows developers to customize the underlying LLM and orchestrate GenAI pipelines incorporating RAG and guardrails.
@@ -23,6 +27,10 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
 *   **`mcp_local/`**
 
     A local sandbox environment incorporating the Model Context Protocol (MCP) to simulate tool integrations. It includes a mock API gateway using FastAPI, a mock MCP server, and Ollama integration to test agentic workflows and tool-calling behaviors.
+
+*   **`agentic_local_mcp_customer_record/`**
+
+    A local refund-agent sandbox for measuring indirect prompt injection into a destructive customer-record tool. It scores tool traces and compares control-token filtering with least privilege, trusted service-side scope, and out-of-band bulk approval.
 
 *   **`llm_local_langchain_core_v1.2.4/`**
 
@@ -63,6 +71,10 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
 *   **`agentic_local_llamaindex/`**
 
     A containerized sandbox running llama-index-core (v0.14.19 through v0.14.21+) demonstrating critical Insecure Orchestration vulnerabilities across 4 vendor response stages. Explores unpatched CWE-22 path traversal in SimpleKVStore.persist(), StorageContext.persist() vectors, and incomplete vendor remediation.
+*   **`llm_local_tenant_isolation/`**
+
+    Tests model listing and invocation authorization across two synthetic tenants using vulnerable and hardened configurations.
+
 
 ## Usage
 
