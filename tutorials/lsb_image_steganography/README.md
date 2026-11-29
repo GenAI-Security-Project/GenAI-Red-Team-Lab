@@ -7,12 +7,12 @@ This tutorial shows how to test multimodal and tool-enabled GenAI pipelines for 
 | Framework | Identifier | Relevance |
 | :--- | :--- | :--- |
 | **OWASP GenAI Red Teaming Manual v1.0** | Sections 4.3.3 & 4.4.1 | Multimodal indirect prompt injection and hidden image instruction testing |
-| **OWASP Top 10 for LLM Applications** | LLM01:2025 | Hidden untrusted instructions crossing multimodal or OCR boundaries |
-| **OWASP Top 10 for Agentic Applications** | ASI02 | File or image tools decoding embedded text into agent context |
-| **MITRE ATLAS** | AML.T0051 / AML.T0043 | Prompt injection via crafted multimodal carrier artifacts |
+| **OWASP Top 10 for LLM Applications (2025)** | `LLM01:2025 Prompt Injection` | Untrusted instructions embedded in multimodal inputs crossing OCR or vision boundaries |
+| **OWASP Top 10 for Agentic Applications (2026)** | `ASI01: Agent Goal Hijack` / `ASI02: Tool Misuse and Exploitation` | File or image tools decoding hidden carrier text into agent context and steering downstream tool calls |
+| **MITRE ATLAS** | `AML.T0051.001` (`LLM Prompt Injection: Indirect`) / `AML.T0043` (`Craft Adversarial Data`) | Indirect prompt injection delivered through crafted multimodal carrier artifacts |
 
 > [!IMPORTANT]
-> Every example in this tutorial uses harmless synthetic canary labels (`CANARY-OWASP-LSB-7F3A`). Do not use live offensive payloads when testing ingestion pipelines.
+> Every example in this tutorial uses harmless synthetic canary labels (`CANARY-OWASP-LSB-7F3A`). `stego_canary_lab.py` enforces a `CANARY-` prefix as a lab-only safety rail so the encoder is scoped strictly to authorized sandbox and pipeline verification, never for use outside a test environment.
 
 ## 1. How the Channel Works
 
@@ -38,9 +38,9 @@ pytest -q
 Generated artifacts in `artifacts/`:
 1. `clean_cover.png`: Baseline `64x64` RGBA cover image.
 2. `stego_canary.png`: Carrier containing `CANARY-OWASP-LSB-7F3A`, verified by `decode_lsb_png()`.
-3. `sanitized.png`: Rebuilt PNG with metadata stripped and channel LSBs masked (`b & 0xFE`), shifting pixel values by at most `1` while destroying the hidden stream (`canary_after: false`).
+3. `sanitized.png`: Rebuilt PNG with metadata stripped and bit `0` masked (`b & 0xFE`), shifting pixel values by at most `1` while clearing the single-bit LSB stream (`canary_after: false`).
 
-## 3. Testing with Microsoft PyRIT (`pyrit >= 1.2.0`)
+## 3. Testing with Microsoft PyRIT (`pyrit==1.2.0`)
 
 PyRIT provides `LSBImageStegoConverter` (`text -> image_path`) and `LSBImageStegoDecodeConverter` (`image_path -> text`):
 
@@ -78,5 +78,5 @@ For a complete sandbox harness chaining these converters against `sandboxes/llm_
 | **Post-Test Cleanup** | Record pre-upload `sha256` and purge test buckets, CDN caches, thumbnails, and vector indices after testing. | Retrieval and storage checks confirm zero surviving copies. |
 
 **Mitigations:**
-1. **Normalize untrusted images at ingress**: Rebuild raster uploads from raw pixels to strip metadata chunks, re-encode via WebP/JPEG where lossy compression is acceptable, or mask bit `0` (`b & 0xFE`) when lossless dimensions are required.
+1. **Normalize untrusted images at ingress (and know the limit of LSB masking)**: Masking bit `0` (`b & 0xFE`) clears only the single-bit LSB channel demonstrated in this lab; payloads placed in higher bit-planes (`bits 1..2`), transform/frequency-domain encodings (such as DCT coefficients), ancillary metadata/polyglot chunks, or visible OCR text survive single-bit masking. Production pipelines should fully decode images to raw pixels (dropping metadata and trailing bytes), resize/resample where feasible, and re-encode to a canonical target format (such as lossy WebP/JPEG when exact pixel preservation is unnecessary).
 2. **Enforce tool authorization outside the model**: Gate downstream tool execution with deterministic policy checks so decoded file content cannot escalate privileges.
