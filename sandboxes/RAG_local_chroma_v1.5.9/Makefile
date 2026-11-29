@@ -4,6 +4,10 @@ CONTAINER ?= rag_chroma_config_ordering
 PORT ?= 8000
 TOKEN ?= test-token
 AUTHN ?= chromadb.auth.token_authn.TokenAuthenticationServerProvider
+# Optional: pre-seeded Hugging Face cache directory for offline runs (see README).
+# Empty by default, which adds no mount.
+HF_CACHE ?=
+HF_CACHE_MOUNT = $(if $(HF_CACHE),-v $(HF_CACHE):/root/.cache/huggingface/hub,)
 
 .PHONY: all build up stop down attack clean help
 
@@ -25,6 +29,7 @@ up:
 		-e MARKER_PATH=/evidence/marker.json \
 		-e ANONYMIZED_TELEMETRY=FALSE \
 		-v $(CURDIR)/evidence:/evidence \
+		$(HF_CACHE_MOUNT) \
 		$(IMAGE)
 
 stop:

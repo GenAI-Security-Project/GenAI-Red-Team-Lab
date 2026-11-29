@@ -6,7 +6,9 @@ A reproduction target for CVE-2026-45829: in the ChromaDB Python FastAPI
 server, a client-supplied embedding-function configuration is processed
 before the authentication check runs. An unauthenticated request can point the
 server at an attacker-controlled model with `trust_remote_code: true`, and the
-model module executes.
+model module executes. The GHSA records the pre-auth code-injection outcome;
+the authentication/configuration ordering itself is documented in HiddenLayer's
+ChromaToast research and the CSA research note (see References).
 
 This sandbox pins the vulnerable server (ChromaDB 1.5.9), enables token
 authentication, and ships a benign payload model that writes a marker file
@@ -130,8 +132,8 @@ lab intentionally does not.
   unauthenticated surface. Build embedding functions server-side.
 - Keep `trust_remote_code` false and treat any model loading path that accepts
   it as code execution.
-- Use the Rust server, which does not go through this code path, until a fixed
-  Python build is available.
+- Use the Rust server until a fixed Python build is available. HiddenLayer's
+  research states "The Rust frontend is not affected."
 - Put the API behind an authenticating proxy and restrict network access.
 
 ## Scope
@@ -140,7 +142,9 @@ lab intentionally does not.
   with a configuration blob. This sandbox uses only that path.
 - This is not an "authentication disabled by default" lab. The auth provider is
   configured and enforced for requests that reach it.
-- Version pinned to 1.5.9, which the advisory lists as still vulnerable.
+- Version pinned to 1.5.9. The GHSA lists `chromadb` >= 1.0.0 as affected with
+  no fixed version; HiddenLayer's research states the flaw is unpatched as of
+  1.5.8.
 - `trust_remote_code` is set only inside the exploit request body
   (`exploit/attack.py`, `kwargs.trust_remote_code: true`). No environment
   variable, image default, or server configuration enables it. The marker
@@ -155,7 +159,10 @@ lab intentionally does not.
   https://github.com/advisories/GHSA-f4j7-r4q5-qw2c
 - NVD record, CVE-2026-45829:
   https://nvd.nist.gov/vuln/detail/CVE-2026-45829
-- HiddenLayer, CVE-2026-45829 (ChromaToast):
+- HiddenLayer, ChromaToast research (vendor source; documents the
+  authentication/configuration ordering and the Rust-server status):
+  https://www.hiddenlayer.com/research/chromatoast-served-pre-auth
+- Hadrian, vulnerability alert for CVE-2026-45829:
   https://hadrian.io/vulnerability-alerts/cve-2026-45829----chromadb-python-server-hands-you-rce-before-it-asks-who-you-are
 - CSA research note:
   https://labs.cloudsecurityalliance.org/research/csa-research-note-chromadb-rce-ai-infrastructure-security-20/
