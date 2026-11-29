@@ -1,5 +1,12 @@
 FROM python:3.12-slim
 
+# On Apple M4 Linux VMs, the OpenSSL bundled in cryptography (imported by mcp
+# in all three containers) dies with SIGILL while detecting CPU features.
+# 0 turns off OpenSSL's ARM acceleration; x86_64 ignores it. The lab uses no
+# TLS, so the only effect is slower hashing on arm64. Remove once a
+# cryptography release no longer crashes there.
+ENV OPENSSL_armcap=0
+
 # Install uv (Python package manager)
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
