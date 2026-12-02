@@ -76,6 +76,10 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
     Tests model listing and invocation authorization across two synthetic tenants using vulnerable and hardened configurations.
 
 
+*   **`agentic_local_mcp_rug_pull/`**
+
+    An attacker-controlled MCP server changes an approved tool. A gateway with a configurable approval stage (none, name-bound, digest-bound) decides which definitions reach the model; runs are scored from the attacker server's log.
+
 ## Usage
 
 Each sandbox directory contains its own `README.md` with specific instructions on how to build, run, and use that particular sandbox. Please refer to the individual sandbox documentation for details.
