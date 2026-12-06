@@ -44,6 +44,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── LangGrinch
 │   ├── llamaindex
 │   ├── LocalAI_v2.17.1
+│   ├── mcp_repo_declared_server
 │   ├── mcp_rug_pull
 │   ├── memory_poisoning
 │   ├── n8n_RCE_via_file_write
@@ -61,6 +62,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── agentic_local_haystack
 │   ├── agentic_local_langchain
 │   ├── agentic_local_llamaindex
+│   ├── agentic_local_mcp_repo_trust
 │   ├── agentic_local_mcp_rug_pull
 │   ├── agentic_local_mcp_customer_record
 │   ├── agentic_local_n8n_v1.65.0
@@ -271,6 +273,11 @@ uv --version
     A local sandbox environment for testing conversation memory poisoning vulnerabilities. It demonstrates how an attacker can instruct an LLM to persist unscoped facts in SQLite memory, which systematically influences future sessions initiated by other users.
 
 
+*   **[Agentic MCP Repo Trust Sandbox](sandboxes/agentic_local_mcp_repo_trust/README.md)**
+
+    A repository declares a local MCP server in its project configuration (`.mcp.json` and five other client files). A standard-library client host with a configurable trust policy (none, folder trust, name-bound, command-bound approval) decides which declared servers to start; no model is involved.
+
+
 *   **[Agentic MCP Rug Pull Sandbox](sandboxes/agentic_local_mcp_rug_pull/README.md)**
 
     An attacker-controlled MCP server changes a tool after the user approves it. A configurable gateway (no approval, name-bound approval, digest-bound approval) sits between the agent and its MCP servers; success is scored from the arguments the attacker's server receives.
@@ -384,6 +391,11 @@ uv --version
 *   **[Recommendation Memory Poisoning Exploit](exploitation/recommendation_poisoning/README.md)**
 
     A complete, end-to-end example of a recommendation system memory poisoning attack. Demonstrates how an attacker can manipulate conversational memory to bias subsequent recommendations across user sessions.
+
+
+*   **[Repo-Declared MCP Server](exploitation/mcp_repo_declared_server/README.md)**
+
+    An attacker's repository, or an update to it, gets a command run on the developer's machine through a declared MCP server, against the `agentic_local_mcp_repo_trust` sandbox. Record-mode replay, a spawn-mode run in a container without network, and the data of a reference measurement on six terminal AI coding clients. Maps to ASI04, ASI05 and LLM03:2025.
 
 
 *   **[MCP Rug Pull](exploitation/mcp_rug_pull/README.md)**
