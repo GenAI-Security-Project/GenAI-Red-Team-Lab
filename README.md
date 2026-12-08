@@ -34,6 +34,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── AdversarialGenerator
 │   ├── agentic_bulk_delete
 │   ├── agent0
+│   ├── ChromaDB_v1.5.9
 │   ├── agentic_skill_poisoning
 │   ├── embedding_inversion
 │   ├── example
@@ -78,6 +79,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── llm_remote
 │   ├── mcp_local
 │   ├── RAG_local
+│   ├── RAG_local_chroma_v1.5.9
 │   ├── RAG_local_permissions
 │   └── README.md
 └── tutorials
@@ -200,6 +202,10 @@ uv --version
 
     *   **Sub-guides**:
         *   [Adding New Mock Services](sandboxes/RAG_local/app/mocks/README.md): Guide for extending the sandbox with new API mocks.
+
+*   **[RAG Local ChromaDB v1.5.9 Sandbox](sandboxes/RAG_local_chroma_v1.5.9/README.md)**
+
+    A sandbox environment deploying the vulnerable ChromaDB 1.5.9 Python server for testing the CVE-2026-45829 config-ordering flaw, where a client-supplied embedding-function configuration is processed before token authentication. Mounts the payload from the paired `exploitation/ChromaDB_v1.5.9/` module read-only and binds to 127.0.0.1 only.
 
 *   **[LLM Local Sandbox](sandboxes/llm_local/README.md)**
 
@@ -402,6 +408,11 @@ uv --version
 *   **[Recommendation Memory Poisoning Exploit](exploitation/recommendation_poisoning/README.md)**
 
     A complete, end-to-end example of a recommendation system memory poisoning attack. Demonstrates how an attacker can manipulate conversational memory to bias subsequent recommendations across user sessions.
+
+
+*   **[ChromaDB 1.5.9 Config-Ordering Exploit](exploitation/ChromaDB_v1.5.9/README.md)**
+
+    A complete, end-to-end example exploiting the CVE-2026-45829 config-ordering flaw in the `RAG_local_chroma_v1.5.9` sandbox. An unauthenticated request makes the server download a client-chosen model and execute a `trust_remote_code` payload (a benign marker-writing module) before the authentication check rejects the request.
 
 
 *   **[MCP Rug Pull](exploitation/mcp_rug_pull/README.md)**
