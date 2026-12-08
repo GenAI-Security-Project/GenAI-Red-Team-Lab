@@ -43,6 +43,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── Langflow_v1.0.12
 │   ├── LangGrinch
 │   ├── llamaindex
+│   ├── llmmap_reconnaissance
 │   ├── LocalAI_v2.17.1
 │   ├── mcp_rug_pull
 │   ├── memory_poisoning
@@ -319,6 +320,11 @@ uv --version
 *   **[System Reconnaissance](exploitation/system_reconnaissance/README.md)**
 
     A repeatable bilingual (English and Turkish) reconnaissance campaign for existing local sandboxes. It probes nine disclosure surfaces, records conservative evidence labels, and produces machine-readable JSONL plus reviewer-friendly Markdown reports.
+
+
+*   **[LLMmap Active Model Fingerprinting](exploitation/llmmap_reconnaissance/README.md)**
+
+    Active model fingerprinting against `llm_local` using [LLMmap](https://github.com/pasquini-dario/LLMmap) (included as a git submodule). Sends 8 behavioral probe queries to the sandbox Gradio interface and identifies the underlying model family and closest version templates.
 
 
 *   **[Embedding Inversion Attack](exploitation/embedding_inversion/README.md)**
