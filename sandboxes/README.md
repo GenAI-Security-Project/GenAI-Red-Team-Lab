@@ -22,7 +22,7 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
 
 *   **`RAG_local_permissions/`**
 
-    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. The attack harness lives in the paired `exploitation/rag_permissions/` module.
+    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. Optional integrity verification drops out-of-band modifications; calls append an evidence entry. Harness: `exploitation/rag_permissions/`.
 
 *   **`mcp_local/`**
 

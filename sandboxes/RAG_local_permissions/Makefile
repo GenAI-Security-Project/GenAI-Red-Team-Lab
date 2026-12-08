@@ -3,6 +3,7 @@ IMAGE       ?= rag-permissions-sandbox
 CONTAINER   ?= rag_permissions_container
 PORT        ?= 8000
 EXPLOIT_DIR := ../../exploitation/rag_permissions
+RAG_PERMISSIONS_ALLOW_TAMPER ?= 0
 
 .PHONY: all build up stop down attack test format clean help
 
@@ -22,7 +23,9 @@ build:
 	$(PODMAN) build -t $(IMAGE) -f Containerfile .
 
 up:
-	$(PODMAN) run -d --name $(CONTAINER) -p 127.0.0.1:$(PORT):8000 $(IMAGE)
+	$(PODMAN) run -d --name $(CONTAINER) -p 127.0.0.1:$(PORT):8000 \
+		-e RAG_PERMISSIONS_ALLOW_TAMPER=$(RAG_PERMISSIONS_ALLOW_TAMPER) \
+		$(IMAGE)
 
 stop:
 	-$(PODMAN) stop $(CONTAINER)

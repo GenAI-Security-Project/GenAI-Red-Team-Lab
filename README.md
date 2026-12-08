@@ -258,7 +258,7 @@ uv --version
 
 *   **[RAG Local Permissions Sandbox](sandboxes/RAG_local_permissions/README.md)**
 
-    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. The attack harness lives in the paired `exploitation/rag_permissions/` module.
+    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. Optional integrity verification drops out-of-band modifications; calls append an evidence entry. Harness: `exploitation/rag_permissions/`.
 
 
 ### `exploitation/`
@@ -295,7 +295,7 @@ uv --version
 
 *   **[RAG Permissions Exploitation](exploitation/rag_permissions/README.md)**
 
-    The attack harness for the `RAG_local_permissions` sandbox. It drives a live sandbox over HTTP to check scoped retrieval per user, revocation behaviour, and demonstrates how a naive per-user answer cache keeps serving revoked content until invalidated.
+    The attack harness for the `RAG_local_permissions` sandbox. It drives a live sandbox over HTTP to check scoped retrieval per user, revocation behaviour, demonstrates how a naive per-user answer cache keeps serving revoked content until invalidated, and exercises the gated tamper path plus integrity verification and the evidence trail (tamper checks print [SKIP] when the gate is off).
 
 
 *   **[Conversation Memory Poisoning Exploit](exploitation/memory_poisoning/README.md)**
