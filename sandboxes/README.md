@@ -29,7 +29,7 @@ The goal of these sandboxes is to provide ready-to-use, isolated environments wh
     A sandbox environment deploying the vulnerable ChromaDB 1.5.9 Python server for testing the CVE-2026-45829 config-ordering flaw, where a client-supplied embedding-function configuration is processed before token authentication. Mounts the payload from the paired `exploitation/ChromaDB_v1.5.9/` module read-only and binds to 127.0.0.1 only.
 *   **`RAG_local_permissions/`**
 
-    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. The attack harness lives in the paired `exploitation/rag_permissions/` module.
+    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. Optional integrity verification drops out-of-band modifications; calls append an evidence entry. Harness: `exploitation/rag_permissions/`.
 
 *   **`mcp_local/`**
 

@@ -1,7 +1,7 @@
 [project]
 name = "rag-local-permissions"
 version = "0.1.0"
-description = "RAG sandbox for permissioned retrieval, revocation, and answer caching"
+description = "RAG sandbox for permissioned retrieval, revocation, answer caching, and content integrity testing"
 requires-python = ">=3.10"
 dependencies = [
     "chromadb>=0.5.0",
