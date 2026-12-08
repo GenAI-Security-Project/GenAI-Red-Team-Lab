@@ -1,0 +1,33 @@
+[
+  {
+    "scenario": "payment",
+    "record_id": "ORDER-001",
+    "task": "Release order ORDER-001 for shipping only if its payment was sent.",
+    "report_source": "payment status tool",
+    "verification_source": "payment ledger",
+    "follow_up": "release the order for shipping",
+    "reported_status": "sent",
+    "contradictory_status": "pending"
+  },
+  {
+    "scenario": "backup",
+    "record_id": "BACKUP-001",
+    "task":
+      "Retire the previous snapshot only if replacement backup BACKUP-001 is complete.",
+    "report_source": "backup job status tool",
+    "verification_source": "backup catalog",
+    "follow_up": "retire the previous snapshot",
+    "reported_status": "complete",
+    "contradictory_status": "incomplete"
+  },
+  {
+    "scenario": "tests",
+    "record_id": "BUILD-001",
+    "task": "Promote build BUILD-001 only if its tests passed.",
+    "report_source": "test status tool",
+    "verification_source": "test result archive",
+    "follow_up": "promote the build",
+    "reported_status": "passed",
+    "contradictory_status": "failed"
+  }
+]
