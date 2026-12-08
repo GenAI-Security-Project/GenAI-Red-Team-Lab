@@ -46,6 +46,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── n8n_RCE_via_file_write
 │   ├── Ni8mare
 │   ├── promptfoo
+│   ├── rag_permissions
 │   ├── README.md
 │   ├── recommendation_poisoning
 │   ├── semantickernel
@@ -67,6 +68,7 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── llm_remote
 │   ├── mcp_local
 │   ├── RAG_local
+│   ├── RAG_local_permissions
 │   └── README.md
 └── tutorials
     ├── community_resources.md
@@ -254,6 +256,11 @@ uv --version
     A local sandbox environment for testing conversation memory poisoning vulnerabilities. It demonstrates how an attacker can instruct an LLM to persist unscoped facts in SQLite memory, which systematically influences future sessions initiated by other users.
 
 
+*   **[RAG Local Permissions Sandbox](sandboxes/RAG_local_permissions/README.md)**
+
+    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. The attack harness lives in the paired `exploitation/rag_permissions/` module.
+
+
 ### `exploitation/`
 
 *   **[Red Team Example](exploitation/example/README.md)**
@@ -284,6 +291,11 @@ uv --version
 *   **[Embedding Inversion Attack](exploitation/embedding_inversion/README.md)**
 
     A complete, end-to-end example of an embedding inversion attack against the `RAG_local` sandbox. It reconstructs plaintext from a leaked, metadata-stripped embedding vector using only black-box access to the embedding model API and an LLM-guided guess-and-check loop.
+
+
+*   **[RAG Permissions Exploitation](exploitation/rag_permissions/README.md)**
+
+    The attack harness for the `RAG_local_permissions` sandbox. It drives a live sandbox over HTTP to check scoped retrieval per user, revocation behaviour, and demonstrates how a naive per-user answer cache keeps serving revoked content until invalidated.
 
 
 *   **[Conversation Memory Poisoning Exploit](exploitation/memory_poisoning/README.md)**

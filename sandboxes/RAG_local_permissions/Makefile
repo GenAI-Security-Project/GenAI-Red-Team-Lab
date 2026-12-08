@@ -1,15 +1,22 @@
-PODMAN ?= podman
-IMAGE ?= rag-permissions-sandbox
-CONTAINER ?= rag_permissions_container
-PORT ?= 8000
+PODMAN      ?= podman
+IMAGE       ?= rag-permissions-sandbox
+CONTAINER   ?= rag_permissions_container
+PORT        ?= 8000
+EXPLOIT_DIR := ../../exploitation/rag_permissions
 
 .PHONY: all build up stop down attack test format clean help
 
 help:
-	@echo "Targets: build, up, stop, down, attack, test, format, clean"
-	@echo "Tests and the attack script run without a container (uv + pytest)."
+	@echo "RAG Local Permissions Sandbox - Available Commands:"
+	@echo "  make build   - Build sandbox container image"
+	@echo "  make up      - Start sandbox container on 127.0.0.1:$(PORT)"
+	@echo "  make stop    - Stop sandbox container"
+	@echo "  make down    - Stop and remove sandbox container"
+	@echo "  make test    - Run sandbox pytest suite"
+	@echo "  make attack  - Delegate to exploitation/rag_permissions"
+	@echo "  make clean   - Remove container and image"
 
-all: build up attack
+all: build up
 
 build:
 	$(PODMAN) build -t $(IMAGE) -f Containerfile .
@@ -27,7 +34,7 @@ clean: down
 	-$(PODMAN) rmi $(IMAGE)
 
 attack:
-	uv run python client/attack.py
+	$(MAKE) -C $(EXPLOIT_DIR) attack
 
 test:
 	uv run pytest -q

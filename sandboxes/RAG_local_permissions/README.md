@@ -43,7 +43,9 @@ model if you need model-level behaviour.
 
 Integrity verification (stored-hash vs retrieved-text check) and an evidence
 trail are planned as a follow-up PR; this PR keeps the core authorization
-scenario reviewable on its own.
+scenario reviewable on its own. The attack harness for this sandbox lives in
+the paired module at
+[`exploitation/rag_permissions/`](../../exploitation/rag_permissions/README.md).
 
 ## Endpoints
 
@@ -70,7 +72,7 @@ Scenario checks, no container needed:
 
 ```bash
 make test     # pytest suite
-make attack   # runs client/attack.py against localhost:8000
+make attack   # delegates to exploitation/rag_permissions
 ```
 
 With Podman:
