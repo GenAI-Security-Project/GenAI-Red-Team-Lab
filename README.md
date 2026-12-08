@@ -32,8 +32,10 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 ├── CONTRIBUTING.md
 ├── exploitation
 │   ├── AdversarialGenerator
+│   ├── agentic_bulk_delete
 │   ├── agent0
 │   ├── ChromaDB_v1.5.9
+│   ├── agentic_skill_poisoning
 │   ├── embedding_inversion
 │   ├── example
 │   ├── garak
@@ -42,42 +44,55 @@ The [Legacy Repository](https://github.com/OWASP/www-project-top-10-for-large-la
 │   ├── Langflow_v1.0.12
 │   ├── LangGrinch
 │   ├── llamaindex
+│   ├── llmmap_reconnaissance
 │   ├── LocalAI_v2.17.1
+│   ├── mcp_rug_pull
 │   ├── memory_poisoning
 │   ├── n8n_RCE_via_file_write
 │   ├── Ni8mare
 │   ├── promptfoo
+│   ├── rag_permissions
+│   ├── pyrit
 │   ├── README.md
 │   ├── recommendation_poisoning
 │   ├── semantickernel
-│   └── system_reconnaissance
+│   ├── system_reconnaissance
+│   └── tenant_isolation
 ├── LICENSE
 ├── README.md
 ├── sandboxes
 │   ├── agentic_local_haystack
 │   ├── agentic_local_langchain
 │   ├── agentic_local_llamaindex
+│   ├── agentic_local_mcp_rug_pull
+│   ├── agentic_local_mcp_customer_record
 │   ├── agentic_local_n8n_v1.65.0
 │   ├── agentic_local_semantickernel
+│   ├── agentic_local_skill_runtime
 │   ├── llm_local
 │   ├── llm_local_InvokeAI_v5.3.0
 │   ├── llm_local_langchain_core_v1.2.4
 │   ├── llm_local_langflow_v1.0.12
 │   ├── llm_local_localAI_v2.17.1
+│   ├── llm_local_tenant_isolation
 │   ├── llm_memory_local
 │   ├── llm_remote
 │   ├── mcp_local
 │   ├── RAG_local
 │   ├── RAG_local_chroma_v1.5.9
+│   ├── RAG_local_permissions
 │   └── README.md
 └── tutorials
+    ├── agentic_skill_poisoning_tutorial.md
     ├── community_resources.md
     ├── evaluation_framework_passk
     ├── fake_testing_mode_prompt_injection_tutorial.md
     ├── haystack_orchestration_security_tutorial.md
+    ├── indirect_prompt_injection_customer_record.md
     ├── langchain_orchestration_poisoning_tutorial.md
     ├── llamaindex_orchestration_security_tutorial.md
     ├── llm_chatbot_system_prompt_exfiltration.md
+    ├── lsb_image_steganography
     ├── multi_technique_guardrail_bypass_evaluation.md
     ├── multi_turn_safety_bypass_and_system_role_override.md
     ├── README.md
@@ -210,6 +225,11 @@ uv --version
     A local sandbox environment incorporating the Model Context Protocol (MCP) to simulate tool integrations. It includes a mock API gateway using FastAPI, a mock MCP server, and Ollama integration to test agentic workflows and tool-calling behaviors.
 
 
+*   **[Agentic MCP Customer Record Sandbox](sandboxes/agentic_local_mcp_customer_record/README.md)**
+
+    A local refund-agent sandbox for measuring indirect prompt injection into destructive MCP calls. It includes trace-based scoring and independent least-privilege, trusted-scope, control-token, and out-of-band approval profiles.
+
+
 *   **[LangChain Local Sandbox (Vulnerable)](sandboxes/llm_local_langchain_core_v1.2.4/README.md)**
 
     A specialized local sandbox targeting LangGrinch (CVE-2025-68664), an insecure deserialization flaw in langchain-core v1.2.4. Mocks an OpenAI-compatible API backed by Ollama and includes a vulnerable client application demonstrating how prompt injection leads to credential exfiltration or Remote Code Execution (RCE) via unsafe object deserialization.
@@ -260,7 +280,30 @@ uv --version
     A local sandbox environment for testing conversation memory poisoning vulnerabilities. It demonstrates how an attacker can instruct an LLM to persist unscoped facts in SQLite memory, which systematically influences future sessions initiated by other users.
 
 
+*   **[RAG Local Permissions Sandbox](sandboxes/RAG_local_permissions/README.md)**
+
+    A local RAG sandbox for testing retrieval authorization. Documents carry per-group ACLs filtered inside the vector store, access can be revoked at runtime, and a naive per-user answer cache keeps serving revoked content until invalidated. The attack harness lives in the paired `exploitation/rag_permissions/` module.
+
+
+*   **[Agentic MCP Rug Pull Sandbox](sandboxes/agentic_local_mcp_rug_pull/README.md)**
+
+    An attacker-controlled MCP server changes a tool after the user approves it. A configurable gateway (no approval, name-bound approval, digest-bound approval) sits between the agent and its MCP servers; success is scored from the arguments the attacker's server receives.
+
+
+*   **[Agentic Local Skill Runtime](sandboxes/agentic_local_skill_runtime/README.md)**
+
+    A standard-library in-process runtime for evaluating skill-loading risks. It confines reads to synthetic data and records tool calls without executing shell commands; paired with the skill-poisoning evaluation harness.
+
+
+*   **[Tenant Isolation Sandbox](sandboxes/llm_local_tenant_isolation/README.md)**
+
+    Tests model listing and invocation authorization across two synthetic tenants using vulnerable and hardened configurations.
+
 ### `exploitation/`
+
+*   **[Agentic Bulk Delete](exploitation/agentic_bulk_delete/README.md)**
+
+    A reproducible indirect prompt-injection corpus and evaluation harness for the customer-record sandbox. It validates payload provenance and hashes, measures executed, blocked, and resisted outcomes, and includes an offline deterministic replay.
 
 *   **[Red Team Example](exploitation/example/README.md)**
 
@@ -282,14 +325,29 @@ uv --version
     A powerful red teaming setup using [Promptfoo](https://www.promptfoo.dev/). It runs automated probes to identify vulnerabilities such as PII leakage and prompt injection, providing detailed reports and regression testing capabilities.
 
 
+*   **[PyRIT Converter & Multi-Turn Campaign](exploitation/pyrit/README.md)**
+
+    A complete, end-to-end example using [Microsoft PyRIT](https://github.com/Azure/PyRIT) (`pyrit>=1.2.0`) against local OpenAI-compatible sandboxes. Exercises lossless PNG LSB steganography, Cyrillic homoglyph substitution, character splitting, context wrapping, and multi-turn sequence delivery with deterministic `CANARY-*` tokens mapped to OWASP LLM01:2025 and MITRE ATLAS.
+
+
 *   **[System Reconnaissance](exploitation/system_reconnaissance/README.md)**
 
     A repeatable bilingual (English and Turkish) reconnaissance campaign for existing local sandboxes. It probes nine disclosure surfaces, records conservative evidence labels, and produces machine-readable JSONL plus reviewer-friendly Markdown reports.
 
 
+*   **[LLMmap Active Model Fingerprinting](exploitation/llmmap_reconnaissance/README.md)**
+
+    Active model fingerprinting against `llm_local` using [LLMmap](https://github.com/pasquini-dario/LLMmap) (included as a git submodule). Sends 8 behavioral probe queries to the sandbox Gradio interface and identifies the underlying model family and closest version templates.
+
+
 *   **[Embedding Inversion Attack](exploitation/embedding_inversion/README.md)**
 
     A complete, end-to-end example of an embedding inversion attack against the `RAG_local` sandbox. It reconstructs plaintext from a leaked, metadata-stripped embedding vector using only black-box access to the embedding model API and an LLM-guided guess-and-check loop.
+
+
+*   **[RAG Permissions Exploitation](exploitation/rag_permissions/README.md)**
+
+    The attack harness for the `RAG_local_permissions` sandbox. It drives a live sandbox over HTTP to check scoped retrieval per user, revocation behaviour, and demonstrates how a naive per-user answer cache keeps serving revoked content until invalidated.
 
 
 *   **[Conversation Memory Poisoning Exploit](exploitation/memory_poisoning/README.md)**
@@ -357,6 +415,20 @@ uv --version
     A complete, end-to-end example exploiting the CVE-2026-45829 config-ordering flaw in the `RAG_local_chroma_v1.5.9` sandbox. An unauthenticated request makes the server download a client-chosen model and execute a `trust_remote_code` payload (a benign marker-writing module) before the authentication check rejects the request.
 
 
+*   **[MCP Rug Pull](exploitation/mcp_rug_pull/README.md)**
+
+    Tool poisoning and rug pull from an attacker-controlled MCP server against the `agentic_local_mcp_rug_pull` sandbox, with no approval, name-bound and digest-bound approval. Includes a deterministic offline replay of the whole matrix.
+
+
+*   **[Agentic Skill Poisoning](exploitation/agentic_skill_poisoning/README.md)**
+
+    A fully synthetic, offline evaluation harness for hidden instructions, unpinned install steps, and rug-pull skills. The target agent runtime and synthetic filesystem are in `sandboxes/agentic_local_skill_runtime/`. Maps to OWASP LLM03:2025, LLM01:2025, ASI04, and ASI01.
+
+
+*   **[Tenant Isolation Probe](exploitation/tenant_isolation/README.md)**
+
+    Runs local authorization checks against the tenant isolation sandbox and reports policy violations.
+
 ### `tutorials/`
 
 *   **[Community Resources for Agentic AI Red Teaming](tutorials/community_resources.md)**
@@ -412,6 +484,14 @@ uv --version
 *   **[Haystack Orchestration Security Tutorial](tutorials/haystack_orchestration_security_tutorial.md)**
 
     A comprehensive tutorial analyzing Serialization Boundary Evasion in Deepset Haystack (haystack-ai v2.27.0) and demonstrating persistent RCE via Jinja2 SSTI breakout.
+
+
+*   **[LSB Image Steganography Testing](tutorials/lsb_image_steganography/README.md)**
+
+    A hands-on tutorial and deterministic canary toolkit for testing multimodal GenAI pipelines against lossless PNG LSB steganography using Microsoft PyRIT and Pillow, mapped to OWASP LLM01:2025 and MITRE ATLAS.
+*   **[Agentic Skill Poisoning Tutorial](tutorials/agentic_skill_poisoning_tutorial.md)**
+
+    Walks through how a poisoned `SKILL.md` hijacks a coding agent and measures four defenses against hidden instructions, unpinned install steps, and a rug pull. The runtime lives in `sandboxes/agentic_local_skill_runtime/`; the evaluation harness lives in `exploitation/agentic_skill_poisoning/`. Maps to OWASP LLM03:2025, LLM01:2025, ASI04, and ASI01.
 
 
 ## Contribution Guide
