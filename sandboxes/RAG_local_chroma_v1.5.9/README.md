@@ -10,9 +10,9 @@ model module executes. The GHSA records the pre-auth code-injection outcome;
 the authentication/configuration ordering itself is documented in HiddenLayer's
 ChromaToast research and the CSA research note (see References).
 
-This sandbox pins the vulnerable server (ChromaDB 1.5.9), enables token
-authentication, and ships a benign payload model that writes a marker file
-instead of doing anything harmful.
+This sandbox pins the vulnerable server (ChromaDB 1.5.9) and enables token
+authentication. The attack harness and the benign payload model live in the
+paired exploitation module, `exploitation/ChromaDB_v1.5.9/`.
 
 ## What the sandbox shows
 
@@ -30,6 +30,23 @@ instead of doing anything harmful.
 The finding is the execution order, not a missing authentication feature. The
 authentication exists; it runs too late.
 
+## Architecture
+
+```text
+Host
+ ├─ exploitation/ChromaDB_v1.5.9/attack.py   (runs here, stdlib-only)
+ │    ├─ Evidence:  sandboxes/RAG_local_chroma_v1.5.9/evidence/marker.json
+ │    └─ HF cache:  sandboxes/RAG_local_chroma_v1.5.9/hf_cache/  (diffed per request)
+ └─ Container (127.0.0.1:8000)
+      ├─ mounts ../../exploitation/ChromaDB_v1.5.9/models at /payloads  (read-only)
+      ├─ mounts ./evidence at /evidence            (payload writes the marker)
+      └─ mounts ./hf_cache at /root/.cache/huggingface/hub
+```
+
+The payload is mounted read-only so the vulnerable server cannot modify it.
+The HF cache is a host directory so the harness can diff it between requests
+and so pre-seeding it enables offline runs.
+
 ## RAG-specific reading
 
 The controlled object is the embedding function of the vector store, which
@@ -45,20 +62,16 @@ Safetensors files contain no executable code, and models from established
 publishers do not ship `auto_map` code paths. A safetensors model therefore
 proves pre-auth model selection, download, and load, but not code execution.
 The code-execution proof needs a module that transformers imports under
-`trust_remote_code`, which is why the sandbox also ships a minimal local
-`auto_map` model that only writes a marker.
+`trust_remote_code`, which is why the paired exploitation module ships a
+minimal local `auto_map` model that only writes a marker.
 
 ## Layout
 
-- `models/benign_autoload/`: minimal `auto_map` model. The `modeling_*` module
-  writes the marker at import time. No weights, no network, no shell.
-- Safe HF model case: downloads `sentence-transformers/all-MiniLM-L6-v2`
-  (safetensors, public publisher) at request time to show pre-auth model
-  selection. Requires network access from the container.
-- `exploit/attack.py`: control request, exploit request, marker check.
-- `Makefile`: build, up, attack, stop.
 - `Containerfile`: Python 3.11, ChromaDB 1.5.9, CPU torch,
-  sentence-transformers.
+  sentence-transformers. No payload or exploit code is baked into the image.
+- `Makefile`: build, up, attack (delegates to the exploitation module),
+  stop, down, clean.
+- `evidence/`, `hf_cache/`: created at `make up`; host-side mounts.
 
 ## Running
 
@@ -83,18 +96,16 @@ reachable only from the local machine.
 
 The safe HF case downloads `sentence-transformers/all-MiniLM-L6-v2` from
 huggingface.co at request time, so it needs outbound network access from the
-container. To run offline, pre-seed a Hugging Face cache directory while
-online and mount it into the container:
+container. The `up` target mounts `./hf_cache` at
+`/root/.cache/huggingface/hub`. To run offline, pre-seed that directory while
+online (for example by downloading the model with `huggingface_hub` into it)
+and restart the container.
 
-```bash
-make up HF_CACHE=$PWD/hf-cache
-```
-
-(`HF_CACHE` adds `-v <dir>:/root/.cache/huggingface/hub`.) On an
-already-seeded cache the fresh-download proof cannot repeat, so the attack
-script prints a `[SKIP]` line for that check; the pre-auth 401/403 check for
-the safe model still runs. Fully offline with no seeded cache, the download
-fails before the auth check and the two safe-case checks do not apply.
+On an already-seeded cache the fresh-download proof cannot repeat, so the
+attack script prints a `[SKIP]` line for that check; the pre-auth 401/403
+check for the safe model still runs. Fully offline with no seeded cache, the
+download fails before the auth check and the two safe-case checks do not
+apply.
 
 `make attack` is single-shot: the marker is written at module import time, so
 re-running the attack against the same container reports the marker check as
@@ -105,7 +116,7 @@ The container sets `CHROMA_SERVER_AUTHN_PROVIDER` to the token provider,
 `CHROMA_SERVER_AUTHN_CREDENTIALS=test-token`, and mounts `./evidence` at
 `/evidence`.
 
-Expected output:
+Expected output (produced by the paired exploitation module):
 
 ```text
 [PASS] authentication is enabled (control request) | 403 ...
@@ -146,12 +157,12 @@ lab intentionally does not.
   no fixed version; HiddenLayer's research states the flaw is unpatched as of
   1.5.8.
 - `trust_remote_code` is set only inside the exploit request body
-  (`exploit/attack.py`, `kwargs.trust_remote_code: true`). No environment
-  variable, image default, or server configuration enables it. The marker
-  module (`models/benign_autoload`) is reached only through that request:
-  transformers imports a local `auto_map` module solely when
-  `trust_remote_code=True` is passed for that specific load, so no other
-  configuration in this sandbox writes the marker.
+  (`exploitation/ChromaDB_v1.5.9/attack.py`, `kwargs.trust_remote_code: true`).
+  No environment variable, image default, or server configuration enables it.
+  The marker module (`exploitation/ChromaDB_v1.5.9/models/benign_autoload`) is
+  reached only through that request: transformers imports a local `auto_map`
+  module solely when `trust_remote_code=True` is passed for that specific
+  load, so no other configuration in this sandbox writes the marker.
 
 ## References
 

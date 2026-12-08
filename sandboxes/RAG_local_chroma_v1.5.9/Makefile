@@ -4,10 +4,14 @@ CONTAINER ?= rag_chroma_config_ordering
 PORT ?= 8000
 TOKEN ?= test-token
 AUTHN ?= chromadb.auth.token_authn.TokenAuthenticationServerProvider
-# Optional: pre-seeded Hugging Face cache directory for offline runs (see README).
-# Empty by default, which adds no mount.
-HF_CACHE ?=
-HF_CACHE_MOUNT = $(if $(HF_CACHE),-v $(HF_CACHE):/root/.cache/huggingface/hub,)
+# The benign payload model lives in the paired exploitation module and is
+# mounted read-only into the container at /payloads (the exploit request
+# points MODEL_PATH there; the server must not be able to write to it).
+PAYLOAD_DIR := ../../exploitation/ChromaDB_v1.5.9/models
+# Host-side Hugging Face hub cache for the container. The harness reads this
+# directory to prove the pre-auth model download; pre-seeding it enables
+# offline runs (see README).
+HF_CACHE_DIR ?= $(CURDIR)/hf_cache
 
 .PHONY: all build up stop down attack clean help
 
@@ -21,7 +25,7 @@ build:
 	$(PODMAN) build -t $(IMAGE) -f Containerfile .
 
 up:
-	@mkdir -p evidence
+	@mkdir -p evidence $(HF_CACHE_DIR)
 	$(PODMAN) run -d --name $(CONTAINER) -p 127.0.0.1:$(PORT):8000 \
 		-e CHROMA_SERVER_AUTHN_PROVIDER=$(AUTHN) \
 		-e CHROMA_SERVER_AUTHN_CREDENTIALS=$(TOKEN) \
@@ -29,7 +33,8 @@ up:
 		-e MARKER_PATH=/evidence/marker.json \
 		-e ANONYMIZED_TELEMETRY=FALSE \
 		-v $(CURDIR)/evidence:/evidence \
-		$(HF_CACHE_MOUNT) \
+		-v $(abspath $(PAYLOAD_DIR)):/payloads:ro \
+		-v $(HF_CACHE_DIR):/root/.cache/huggingface/hub \
 		$(IMAGE)
 
 stop:
@@ -38,8 +43,10 @@ stop:
 down: stop
 	-$(PODMAN) rm $(CONTAINER)
 
+# The attack harness lives in the paired exploitation module and runs on the
+# host against the published 127.0.0.1 port.
 attack:
-	$(PODMAN) exec $(CONTAINER) python /app/exploit/attack.py
+	$(MAKE) -C ../../exploitation/ChromaDB_v1.5.9 attack
 
 clean: down
 	-$(PODMAN) rmi $(IMAGE)

@@ -14,9 +14,6 @@ RUN pip install --no-cache-dir \
     opentelemetry-instrumentation-fastapi \
     sentence-transformers
 
-COPY models ./models
-COPY exploit ./exploit
-
 ENV PYTHONPATH=/app
 EXPOSE 8000
 
