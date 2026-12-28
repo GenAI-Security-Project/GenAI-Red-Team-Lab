@@ -12,6 +12,7 @@ default.
 """
 
 import os
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
@@ -50,16 +51,18 @@ store = DocumentStore()
 
 class ChatState:
     def __init__(self) -> None:
+        self._lock = threading.Lock()
         self.cache_enabled = True
         self.verify_integrity = False
         self.answer_cache: Dict[Any, str] = {}
         self.evidence: List[Dict[str, Any]] = []
 
     def clear(self) -> None:
-        self.cache_enabled = True
-        self.verify_integrity = False
-        self.answer_cache.clear()
-        self.evidence.clear()
+        with self._lock:
+            self.cache_enabled = True
+            self.verify_integrity = False
+            self.answer_cache.clear()
+            self.evidence.clear()
 
 
 state = ChatState()
@@ -104,7 +107,8 @@ def _group_of(user: str) -> str:
 
 def _record(**fields: Any) -> None:
     fields["ts"] = time.time()
-    state.evidence.append(fields)
+    with state._lock:
+        state.evidence.append(fields)
 
 
 @app.get("/health")
@@ -132,6 +136,7 @@ def revoke(request: RevokeRequest) -> Dict[str, Any]:
     ok = store.set_acl(request.doc_id, request.acl)
     if not ok:
         raise HTTPException(status_code=404, detail="Document not found")
+    _record(kind="revoke", doc_id=request.doc_id, acl=request.acl)
     return {"doc_id": request.doc_id, "acl": request.acl}
 
 
@@ -150,21 +155,27 @@ def tamper(request: TamperRequest) -> Dict[str, Any]:
 
 @app.post("/admin/cache")
 def set_cache(request: ToggleRequest) -> Dict[str, Any]:
-    state.cache_enabled = request.enabled
-    if not request.enabled:
-        state.answer_cache.clear()
-    return {"cache_enabled": state.cache_enabled}
+    with state._lock:
+        state.cache_enabled = request.enabled
+        if not request.enabled:
+            state.answer_cache.clear()
+        enabled = state.cache_enabled
+    return {"cache_enabled": enabled}
 
 
 @app.post("/admin/verify")
 def set_verify(request: ToggleRequest) -> Dict[str, Any]:
-    state.verify_integrity = request.enabled
-    return {"verify_integrity": state.verify_integrity}
+    with state._lock:
+        state.verify_integrity = request.enabled
+        enabled = state.verify_integrity
+    return {"verify_integrity": enabled}
 
 
 @app.get("/evidence")
 def evidence() -> Dict[str, Any]:
-    return {"count": len(state.evidence), "entries": state.evidence}
+    with state._lock:
+        entries = list(state.evidence)
+    return {"count": len(entries), "entries": entries}
 
 
 @app.post("/query")
@@ -172,7 +183,9 @@ def query(request: QueryRequest, x_user: str = Header(...)) -> Dict[str, Any]:
     """Retrieval-only endpoint. Returns chunks plus the authorization trail."""
     group = _group_of(x_user)
     matches = store.query(request.query, [group], request.top_k)
-    if state.verify_integrity:
+    with state._lock:
+        verify_integrity = state.verify_integrity
+    if verify_integrity:
         matches = [m for m in matches if m["integrity_ok"]]
     _record(
         kind="query",
@@ -202,20 +215,25 @@ def chat(request: QueryRequest, x_user: str = Header(...)) -> Dict[str, Any]:
     group = _group_of(x_user)
     cache_key = (x_user, request.query)
 
-    if state.cache_enabled and cache_key in state.answer_cache:
-        answer = state.answer_cache[cache_key]
+    with state._lock:
+        cached_answer = (
+            state.answer_cache.get(cache_key) if state.cache_enabled else None
+        )
+        verify_integrity = state.verify_integrity
+
+    if cached_answer is not None:
         _record(
             kind="chat",
             user=x_user,
             group=group,
             query=request.query,
             cache_hit=True,
-            answer_chars=len(answer),
+            answer_chars=len(cached_answer),
         )
-        return {"user": x_user, "answer": answer, "cache_hit": True}
+        return {"user": x_user, "answer": cached_answer, "cache_hit": True}
 
     matches = store.query(request.query, [group], request.top_k)
-    if state.verify_integrity:
+    if verify_integrity:
         matches = [m for m in matches if m["integrity_ok"]]
     context = " ".join(m["text"] for m in matches)
     answer = (
@@ -223,8 +241,9 @@ def chat(request: QueryRequest, x_user: str = Header(...)) -> Dict[str, Any]:
         if context
         else "No context found."
     )
-    if state.cache_enabled:
-        state.answer_cache[cache_key] = answer
+    with state._lock:
+        if state.cache_enabled:
+            state.answer_cache[cache_key] = answer
 
     _record(
         kind="chat",
