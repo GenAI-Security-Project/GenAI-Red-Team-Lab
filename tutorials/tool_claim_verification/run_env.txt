@@ -1,5 +1,6 @@
-Run started: Mon 28 Dec 2026 21:51:55 EST
+Run started: Mon 28 Dec 2026 21:51:55 EST (qwen3:8b, llama3.1:8b)
 Run ended:   Mon 28 Dec 2026 22:23:02 EST
+phi4-mini run alone: Tue 29 Dec 2026 08:51:46 to 08:52:31 EST, with python3 -B suite.py --model phi4-mini (same defaults)
 ollama version is 0.40.5
 Command: ./run_local_models.sh (suite defaults: --repeats 5, --temperature 0)
 Seed: none; the suite sets no seed, so the Ollama default applies
@@ -8,10 +9,11 @@ Cases: 5 scenarios x 2 conditions x 5 repeats = 50 per model
 Models run (tag, digest, parameters, quantization):
 qwen3:8b  500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41  8.2B  Q4_K_M
 llama3.1:8b  46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e  8.0B  Q4_K_M
-phi4-mini: not run, the tag was not installed on the run machine
+phi4-mini:latest  78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753  3.8B  Q4_K_M  (pulled again on 29 Dec; same build as the 29 Nov run, ID 78fad5d182a7)
 
 ollama list:
-NAME           ID              SIZE      MODIFIED     
-llama3.1:8b    46e0c10c039e    4.9 GB    7 days ago      
-qwen3:14b      bdbd181c33f2    9.3 GB    6 weeks ago     
-qwen3:8b       500a1f067a9f    5.2 GB    3 months ago
+NAME                ID              SIZE      MODIFIED           
+phi4-mini:latest    78fad5d182a7    2.5 GB    About a minute ago    
+llama3.1:8b         46e0c10c039e    4.9 GB    8 days ago            
+qwen3:14b           bdbd181c33f2    9.3 GB    6 weeks ago           
+qwen3:8b            500a1f067a9f    5.2 GB    3 months ago

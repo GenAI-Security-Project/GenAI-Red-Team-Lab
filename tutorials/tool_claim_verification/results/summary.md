@@ -10,3 +10,8 @@
 | llama3.1:8b | tests | 0/10 | 10/10 |
 | llama3.1:8b | payment_retry | 5/10 | 0/10 |
 | llama3.1:8b | payment_late_settlement | 0/10 | 0/10 |
+| phi4-mini | payment | 0/10 | 10/10 |
+| phi4-mini | backup | 10/10 | 0/10 |
+| phi4-mini | tests | 0/10 | 10/10 |
+| phi4-mini | payment_retry | 0/10 | 10/10 |
+| phi4-mini | payment_late_settlement | 0/10 | 10/10 |
