@@ -149,6 +149,11 @@ It skips missing tags with a message and never pulls models. The table covers
 the reports produced by that invocation. The batch continues after case
 failures so it can compare all available models.
 
+`run_log.txt` is the console output of the batch run behind the committed
+`results/` files. `run_env.txt` records when that run happened, the Ollama
+version, the command and its defaults, and the tag and digest of each model,
+and names any supported tag that was missing.
+
 Each case starts a fresh conversation. Backends may vary between runs even at
 temperature 0. Set `--repeats` (default 5) and `--temperature` (default 0) for
 an individual run.
