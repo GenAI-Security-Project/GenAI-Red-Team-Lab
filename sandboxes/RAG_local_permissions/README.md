@@ -83,9 +83,14 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 Scenario checks, no container needed:
 
 ```bash
-make test     # pytest suite
+make test     # pytest suite (scenario + deterministic concurrent revocation tests)
 make attack   # delegates to exploitation/rag_permissions
 ```
+
+`tests/test_concurrent_revocation.py` runs deterministic, barrier-synchronized
+concurrent `/query` and `/chat` waves before, during, and after revocation using
+synthetic documents and local users, recording per-request outcomes and latency
+summaries (`min`, `p50`, `p95`, `max` ms).
 
 With Podman:
 
